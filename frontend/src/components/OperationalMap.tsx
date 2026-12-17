@@ -1,5 +1,5 @@
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, Marker, Polygon, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
 import { divIcon } from "leaflet";
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
@@ -73,7 +73,7 @@ function LocateButton() {
   );
 }
 
-function MapControls() {
+function MapControls({ tileProvider, fallbackUsed }: { tileProvider: TileProvider; fallbackUsed: boolean }) {
   const map = useMap();
   const [layersOpen, setLayersOpen] = useState(false);
 
@@ -95,9 +95,15 @@ function MapControls() {
       </button>
       <LocateButton />
       {layersOpen && (
-        <div className="absolute right-0 top-[112px] w-40 rounded-lg border border-[#1a435f] bg-[#07111f]/96 p-2.5 text-[10px] text-slate-300 shadow-2xl backdrop-blur-md">
+        <div className="absolute right-[48px] top-[80px] w-48 rounded-lg border border-[#1a435f] bg-[#07111f]/[0.96] p-2.5 text-[10px] text-slate-300 shadow-2xl backdrop-blur-md">
           <p className="font-bold uppercase tracking-wider text-water">Map layers</p>
           <p className="mt-1.5 text-slate-400">Operational zones, flood impact, facilities, teams and routes are active.</p>
+          <p className="mt-2 border-t border-[#1a435f] pt-1.5 text-[10px] text-slate-300">
+            Basemap:{" "}
+            <span className="font-semibold text-white">
+              {tileProvider === "carto" ? "CARTO Voyager" : fallbackUsed ? "OpenStreetMap (fallback)" : "OpenStreetMap"}
+            </span>
+          </p>
         </div>
       )}
     </div>
@@ -139,9 +145,9 @@ function ZoneOverlay({
       <Polygon
         positions={polygon}
         pathOptions={{
-          color: selected ? "#ffffff" : affected ? "#ff3038" : "#16a9ff",
+          color: selected ? (affected ? "#dc2626" : "#0369a1") : affected ? "#ff3038" : "#0284c7",
           fillColor: affected ? "#ff2f38" : "#0a8fce",
-          fillOpacity: affected ? 0.24 : 0.055,
+          fillOpacity: affected ? (selected ? 0.3 : 0.24) : selected ? 0.16 : 0.1,
           weight: selected ? 3 : 2,
           dashArray: "7 7",
           lineJoin: "round",
@@ -223,6 +229,44 @@ function RouteLine({ route, color, label }: { route?: RouteResponse | null; colo
   );
 }
 
+type TileProvider = "carto" | "osm";
+
+interface TileLayerConfig {
+  url: string;
+  attribution: string;
+  subdomains: string;
+  maxZoom: number;
+}
+
+const PLACEHOLDER_KEY_PATTERN = /^(your[_-]|replace[_-]|changeme|placeholder|example|carto[_-]?api[_-]?key)/i;
+
+function resolveCartoApiKey(rawValue: string | undefined): string | null {
+  const trimmed = rawValue?.trim();
+  if (!trimmed || PLACEHOLDER_KEY_PATTERN.test(trimmed)) return null;
+  return trimmed;
+}
+
+const CARTO_BASEMAP_KEY = resolveCartoApiKey(import.meta.env.VITE_CARTO_API_KEY);
+
+const OSM_TILE_CONFIG: TileLayerConfig = {
+  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  subdomains: "",
+  maxZoom: 19,
+};
+
+function getTileLayerConfig(provider: TileProvider): TileLayerConfig {
+  if (provider === "carto" && CARTO_BASEMAP_KEY) {
+    return {
+      url: `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_BASEMAP_KEY)}`,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: "abcd",
+      maxZoom: 20,
+    };
+  }
+  return OSM_TILE_CONFIG;
+}
+
 export function OperationalMap({
   zones,
   hospitals,
@@ -236,6 +280,23 @@ export function OperationalMap({
   center,
   onEntityClick,
 }: OperationalMapProps) {
+  const [tileProvider, setTileProvider] = useState<TileProvider>(CARTO_BASEMAP_KEY ? "carto" : "osm");
+  const [fallbackUsed, setFallbackUsed] = useState(false);
+  const fallbackTriggeredRef = useRef(false);
+
+  const handleCartoTileError = useCallback(() => {
+    if (fallbackTriggeredRef.current) return;
+    fallbackTriggeredRef.current = true;
+    setFallbackUsed(true);
+    setTileProvider("osm");
+  }, []);
+
+  const tileLayer = useMemo(() => getTileLayerConfig(tileProvider), [tileProvider]);
+  const tileEventHandlers = useMemo(
+    () => (tileProvider === "carto" ? { tileerror: handleCartoTileError } : undefined),
+    [tileProvider, handleCartoTileError],
+  );
+
   const allPoints = useMemo(
     () => [
       ...zones.map((z) => point(z.center)),
@@ -256,15 +317,17 @@ export function OperationalMap({
   return (
     <section className="relative overflow-hidden rounded-xl border border-[#16415f] bg-[#06111d] shadow-[0_18px_55px_rgba(0,0,0,.3)]">
       <div className="relative">
-        <MapContainer center={point(center)} zoom={13} scrollWheelZoom className="h-[680px] w-full tactical-map">
+        <MapContainer center={point(center)} zoom={13} scrollWheelZoom zoomControl={false} className="h-[680px] w-full tactical-map">
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-            subdomains="abcd"
-            maxZoom={20}
+            key={tileProvider}
+            attribution={tileLayer.attribution}
+            url={tileLayer.url}
+            {...(tileLayer.subdomains ? { subdomains: tileLayer.subdomains } : {})}
+            maxZoom={tileLayer.maxZoom}
+            eventHandlers={tileEventHandlers}
           />
           <FitDistrict bounds={bounds} />
-          <MapControls />
+          <MapControls tileProvider={tileProvider} fallbackUsed={fallbackUsed} />
 
           {zones.map((zone, index) => (
             <ZoneOverlay
@@ -331,11 +394,11 @@ export function OperationalMap({
           })}
 
           <RouteLine route={hospitalRoute} color="#ff5964" label="Hospital" />
-          <RouteLine route={shelterRoute} color="#ffc233" label="Shelter" />
+          <RouteLine route={shelterRoute} color="#f59e0b" label="Shelter" />
           <RouteLine route={teamRoute} color="#18e4d1" label="Rescue team" />
         </MapContainer>
 
-        <div className="absolute bottom-3 left-3 right-3 z-[1000] flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[#16415f] bg-[#06111d]/94 px-4 py-3 text-[11px] text-slate-100 shadow-2xl backdrop-blur-md">
+        <div className="absolute bottom-7 left-3 right-3 z-[1000] flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-[#16415f] bg-[#06111d]/[0.94] px-4 py-3 text-[11px] text-slate-100 shadow-2xl backdrop-blur-md">
           <span className="flex items-center gap-2"><i className="legend-icon legend-icon--zone" />Operational zone</span>
           <span className="flex items-center gap-2"><i className="legend-icon legend-icon--flood" />Flood-affected</span>
           <span className="flex items-center gap-2"><i className="legend-icon legend-icon--hospital">+</i>Hospital</span>

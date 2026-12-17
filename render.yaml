@@ -33,6 +33,11 @@ services:
           name: rescuetwin-api
           type: web
           envVarKey: RENDER_EXTERNAL_URL
+      # Optional public CARTO Basemaps API key (restrict to the frontend origin in CARTO).
+      # Vite variables are bundled at build time and publicly visible in the browser.
+      # If omitted or if CARTO tiles fail at runtime, the map falls back to OpenStreetMap.
+      - key: VITE_CARTO_API_KEY
+        sync: false
     headers:
       - path: /*
         name: X-Content-Type-Options

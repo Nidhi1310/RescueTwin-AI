@@ -65,11 +65,11 @@ export function AnalyticsDashboard({ simulation, decision }: AnalyticsDashboardP
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(260px,0.8fr)]">
         <ChartPanel title="Flood severity by zone">
-          <div className="h-72" role="img" aria-label="Bar chart showing flood severity by zone">
+          <div className="h-80" role="img" aria-label="Bar chart showing flood severity by zone">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={severityData} margin={{ top: 8, right: 10, left: -18, bottom: 48 }}>
+              <BarChart data={severityData} margin={{ top: 8, right: 12, left: -14, bottom: 10 }}>
                 <CartesianGrid stroke="#1a435f" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" angle={-35} textAnchor="end" interval={0} tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                <XAxis dataKey="name" angle={-35} textAnchor="end" interval={0} height={78} tick={{ fill: "#94a3b8", fontSize: 11 }} />
                 <YAxis domain={[0, 100]} tick={{ fill: "#94a3b8", fontSize: 11 }} />
                 <Tooltip contentStyle={{ background: "#07111f", border: "1px solid #1a435f", borderRadius: "8px" }} labelStyle={{ color: "#e2e8f0" }} itemStyle={{ color: "#e2e8f0" }} formatter={(value) => [`${Number(value).toFixed(1)} / 100`, "Severity"]} />
                 <Bar dataKey="severity" radius={[4, 4, 0, 0]}>
@@ -101,7 +101,7 @@ export function AnalyticsDashboard({ simulation, decision }: AnalyticsDashboardP
           <div className="mt-3 grid gap-3 md:grid-cols-3">
             <RecommendationCard label="Hospital" value={selectedHospital?.hospital_name ?? "No suitable hospital"} detail={selectedHospital ? `${selectedHospital.route_distance_km} km · ${selectedHospital.available_capacity} beds` : "Check operational constraints"} accent="text-rose-400" />
             <RecommendationCard label="Shelter" value={selectedShelter?.shelter_name ?? "No suitable shelter"} detail={selectedShelter ? `${selectedShelter.route_distance_km} km · ${selectedShelter.available_capacity} spaces` : "Check operational constraints"} accent="text-amber-400" />
-            <RecommendationCard label="Rescue team" value={selectedTeam?.team_name ?? "No team assigned"} detail={selectedTeam ? `${selectedTeam.route_distance_km} km · ETA ${selectedTeam.estimated_travel_time_minutes} min` : "Select an incident zone"} accent="text-emerald-400" />
+            <RecommendationCard label="Rescue team" value={selectedTeam?.team_name ?? "No team assigned"} detail={selectedTeam ? `${selectedTeam.route_distance_km} km · ETA ${selectedTeam.estimated_travel_time_minutes} min` : "No road-accessible team"} accent="text-emerald-400" />
           </div>
         ) : (
           <p className="mt-3 text-sm text-slate-400">Select an incident zone on the map to populate recommendation analytics.</p>

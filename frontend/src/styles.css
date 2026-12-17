@@ -37,11 +37,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #22c7ff; outline-offs
 
 
 .leaflet-control-attribution {
-  background: rgba(4, 12, 21, .82) !important;
-  color: #647b8f !important;
-  font-size: 9px !important;
+  background: rgba(4, 12, 21, .88) !important;
+  color: #cbd5e1 !important;
+  font-size: 10px !important;
 }
-.leaflet-control-attribution a { color: #7295ab !important; }
+.leaflet-control-attribution a { color: #7dd3fc !important; }
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
@@ -86,10 +86,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #22c7ff; outline-offs
 }
 
 .tactical-zone-label {
-  background: rgba(5, 16, 28, .9) !important;
-  border: 0 !important;
+  background: rgba(5, 16, 28, .92) !important;
+  border: 1px solid rgba(34, 199, 255, .35) !important;
   border-radius: 4px !important;
-  box-shadow: 0 5px 12px rgba(0,0,0,.25) !important;
+  box-shadow: 0 5px 12px rgba(0,0,0,.32) !important;
   color: #e8f2fb !important;
   font-size: 10px !important;
   font-weight: 700 !important;
@@ -161,3 +161,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid #22c7ff; outline-offs
 .tactical-map .leaflet-tooltip-pane {
   filter: none;
 }
+
+.tactical-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #1a435f #07111f;
+}
+.tactical-scroll::-webkit-scrollbar { width: 6px; }
+.tactical-scroll::-webkit-scrollbar-track { background: #07111f; border-radius: 999px; }
+.tactical-scroll::-webkit-scrollbar-thumb { background: #1a435f; border-radius: 999px; }
+.tactical-scroll::-webkit-scrollbar-thumb:hover { background: #266086; }

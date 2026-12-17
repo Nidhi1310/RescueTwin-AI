@@ -171,31 +171,33 @@ export function DecisionController({ district }: DecisionControllerProps) {
   const team = decision?.team_allocation;
 
   return (
-    <div className="relative">
-      <OperationalMap zones={district.zones} hospitals={district.hospitals} shelters={district.shelters} rescueTeams={district.rescue_teams}
-        hospitalRoute={decision?.hospital_route} shelterRoute={decision?.shelter_route} teamRoute={decision?.team_route}
-        simulation={simulation} center={district.metadata.center} selectedIds={selectedIds} onEntityClick={handleEntityClick} />
+    <div>
+      <div className="relative">
+        <OperationalMap zones={district.zones} hospitals={district.hospitals} shelters={district.shelters} rescueTeams={district.rescue_teams}
+          hospitalRoute={decision?.hospital_route} shelterRoute={decision?.shelter_route} teamRoute={decision?.team_route}
+          simulation={simulation} center={district.metadata.center} selectedIds={selectedIds} onEntityClick={handleEntityClick} />
 
-      <div className="absolute left-4 top-4 z-[1000] w-60 rounded-xl border border-[#1a435f] bg-[#07111f]/95 p-3.5 shadow-2xl backdrop-blur-md">
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-water">Scenario</p>
-        <h3 className="mt-1 text-sm font-semibold text-white">Rainfall simulation</h3>
-        <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg bg-slate-900/80 p-1">
-          {scenarios.map((value) => (
-            <button key={value} type="button" disabled={loadingSimulation || loadingDecision}
-              onClick={() => { setIncidentZoneId(null); setScenario(value); }}
-              className={`rounded-md px-2 py-2 text-[10px] font-bold uppercase ${scenario === value ? "bg-[#22c7ff] text-[#03121d]" : "text-slate-300 hover:bg-slate-800"}`}>{value}</button>
-          ))}
-        </div>
-        {simulationError
-          ? <div className="mt-3 rounded-md border border-rose-500/30 bg-rose-500/5 p-2 text-[11px] text-rose-300">{simulationError}</div>
-          : <p className="mt-3 text-[11px] text-slate-400">Click any <strong className="text-sky-400">zone</strong> on the map to run the decision engine.</p>}
-      </div>
+        <div className="pointer-events-none absolute bottom-[104px] left-4 top-4 z-[1000] flex w-[min(330px,calc(100%-5.25rem))] flex-col gap-3">
+          <div className="pointer-events-auto w-60 max-w-full shrink-0 rounded-xl border border-[#1a435f] bg-[#07111f]/95 p-3.5 shadow-2xl backdrop-blur-md">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-water">Scenario</p>
+            <h3 className="mt-1 text-sm font-semibold text-white">Rainfall simulation</h3>
+            <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg bg-slate-900/80 p-1">
+              {scenarios.map((value) => (
+                <button key={value} type="button" disabled={loadingSimulation || loadingDecision}
+                  onClick={() => { setIncidentZoneId(null); setScenario(value); }}
+                  className={`rounded-md px-2 py-2 text-[10px] font-bold uppercase ${scenario === value ? "bg-[#22c7ff] text-[#03121d]" : "text-slate-300 hover:bg-slate-800"}`}>{value}</button>
+              ))}
+            </div>
+            {simulationError
+              ? <div className="mt-3 rounded-md border border-rose-500/30 bg-rose-500/5 p-2 text-[11px] text-rose-300">{simulationError}</div>
+              : <p className="mt-3 text-[11px] text-slate-400">Click any <strong className="text-sky-400">zone</strong> on the map to run the decision engine.</p>}
+          </div>
 
-      <div className="absolute left-4 top-[170px] z-[1000] max-h-[490px] w-[330px] overflow-y-auto rounded-xl border border-[#1a435f] bg-[#07111f]/96 p-3.5 shadow-2xl backdrop-blur-md">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-water">Decision Engine</h3>
-          {incidentZoneId && <button type="button" onClick={() => setIncidentZoneId(null)} className="text-[11px] font-semibold text-slate-400 hover:text-white">CLEAR</button>}
-        </div>
+          <div className="tactical-scroll pointer-events-auto min-h-0 w-full overflow-y-auto rounded-xl border border-[#1a435f] bg-[#07111f]/[0.96] p-3.5 shadow-2xl backdrop-blur-md">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-water">Decision Engine</h3>
+              {incidentZoneId && <button type="button" onClick={() => setIncidentZoneId(null)} className="text-[11px] font-semibold text-slate-400 hover:text-white">CLEAR</button>}
+            </div>
 
         {!incidentZoneId ? <p className="text-sm text-slate-400">No incident selected. Click a flood zone to begin analysis.</p>
         : loadingDecision ? (
@@ -281,6 +283,8 @@ export function DecisionController({ district }: DecisionControllerProps) {
             )}
           </div>
         ) : null}
+          </div>
+        </div>
       </div>
 
       <OperationsSummary simulation={simulation} decision={decision} district={district} />

@@ -45,7 +45,7 @@ export default function App() {
           Close it and start the backend from this folder: cd backend, then python -m uvicorn app.main:app --reload
         </div>
       )}
-      <header className="border-b border-[#16304a] bg-[#07111f]/96 px-6 py-4 backdrop-blur-xl lg:px-10">
+      <header className="border-b border-[#16304a] bg-[#07111f]/[0.96] px-6 py-4 backdrop-blur-xl lg:px-10">
         <div className="mx-auto flex max-w-[1365px] items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="grid h-10 w-10 place-items-center rounded-lg bg-[#22d3a7] text-lg font-black text-[#03251f]">R</div>

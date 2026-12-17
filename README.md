@@ -408,7 +408,7 @@ The map displays:
 - selected incidents,
 - zoom/layer/location controls.
 
-The current map uses **CARTO Voyager tiles** with the required CARTO/OpenStreetMap attribution; no API key is required for this public tile endpoint.
+The map uses **CARTO Voyager tiles** (`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=...`) when `VITE_CARTO_API_KEY` is configured, with the required CARTO and OpenStreetMap attribution. CARTO requires an API key for external basemap raster use; when `VITE_CARTO_API_KEY` is omitted, blank, or if CARTO tiles fail to load at runtime, the frontend automatically switches once to standard OpenStreetMap tiles (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) with OSM-only attribution so it never displays CARTO's `API KEY REQUIRED` watermark or loops retries.
 
 ---
 
@@ -561,11 +561,14 @@ Build: npm ci && npm run build
 Publish directory: dist
 ```
 
-The frontend receives the deployed backend URL through:
+The frontend receives the deployed backend URL and optional basemap key at build time through:
 
 ```text
 VITE_API_BASE_URL
+VITE_CARTO_API_KEY   # optional; omit or leave unset in Render to use OpenStreetMap fallback
 ```
+
+> **Security note:** Vite embeds all `VITE_*` variables into the static client JavaScript bundle at build time, so they are **publicly visible in the browser**. Never place private secrets in `VITE_*` variables; restrict any `VITE_CARTO_API_KEY` to your deployed frontend origin in CARTO.
 
 ### Deployment architecture
 
@@ -596,8 +599,11 @@ For production, keep the deployment branch and environment variables aligned wit
 | `RESCUETWIN_RATE_LIMIT_PER_MIN` | backend | Per-client limit (default 300; `0` disables) |
 | `RESCUETWIN_TRUST_PROXY` | backend | Set to `1` only behind a trusted proxy that sets `X-Forwarded-For` |
 | `RESCUETWIN_DATASET_PATH` / `RESCUETWIN_ARTIFACT_PATH` | backend/training | Override data and model locations |
-| `VITE_API_BASE_URL` | frontend build | Backend URL (empty = same-origin `/api`) |
-| `VITE_API_KEY` | frontend build | Optional. A static SPA cannot keep a secret, so this only deters casual use; use a real authenticating gateway for non-demo deployments |
+| `VITE_API_BASE_URL` | frontend build | Backend URL (empty = same-origin `/api`). Visible in browser bundle |
+| `VITE_API_KEY` | frontend build | Optional. A static SPA cannot keep a secret (`VITE_*` vars are publicly visible in the browser), so this only deters casual use; use a real authenticating gateway for non-demo deployments |
+| `VITE_CARTO_API_KEY` | frontend build | Optional public/origin-restricted CARTO Basemaps key; enables authenticated Voyager tiles. Publicly visible in the browser bundle. Without it (or on tile load failure), the map automatically uses OpenStreetMap tiles. |
+
+See [`.env.example`](.env.example) and [`frontend/.env.example`](frontend/.env.example) for templates.
 
 ---
 
@@ -639,9 +645,12 @@ Check:
 3. `VITE_API_BASE_URL` is correct in production.
 4. Backend CORS permits the frontend origin.
 
-### Map does not load
+### Map does not load or shows "API KEY REQUIRED"
 
-The current map uses CARTO Voyager tiles. Rebuild the frontend and check browser network errors if tiles are unavailable.
+1. Ensure the deployed frontend is built from the updated code that appends `?key=...` to the CARTO Voyager URL when `VITE_CARTO_API_KEY` is set and falls back to `https://tile.openstreetmap.org/{z}/{x}/{y}.png` when missing or when CARTO tile requests fail.
+2. Remember that `VITE_CARTO_API_KEY` is a **build-time** Vite environment variable and is publicly visible in the compiled browser bundle — restrict the key to your deployed frontend origin in CARTO, and never store private credentials in `VITE_*` variables.
+3. On Render static sites, changing `VITE_CARTO_API_KEY` in Environment Settings requires triggering a **Clear build cache & deploy** (or redeploy) so Vite rebuilds `dist/`.
+4. If an invalid/revoked key is configured, CARTO serves a watermark tile with HTTP 200; verify the key in CARTO or unset `VITE_CARTO_API_KEY` to use OpenStreetMap tiles immediately.
 
 ---
 

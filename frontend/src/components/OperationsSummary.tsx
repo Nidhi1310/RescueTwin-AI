@@ -12,10 +12,10 @@ function metricTone(value: string | number | null, tone: string) {
 
 function MetricCard({ label, value, detail, tone }: { label: string; value: string | number | null; detail: string; tone: string }) {
   return (
-    <div className="min-w-0 rounded-lg border border-[#1a435f] bg-[#07111f]/94 px-3 py-2.5 shadow-lg backdrop-blur">
+    <div className="min-w-0 rounded-lg border border-[#1a435f] bg-[#07111f]/[0.94] px-3 py-2.5 shadow-lg backdrop-blur">
       <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">{label}</p>
-      <p className={`mt-1 truncate text-sm font-bold ${metricTone(value, tone)}`}>{value ?? "—"}</p>
-      <p className="mt-0.5 truncate text-[10px] text-slate-500">{detail}</p>
+      <p className={`mt-1 truncate text-sm font-bold ${metricTone(value, tone)}`} title={value === null ? undefined : String(value)}>{value ?? "—"}</p>
+      <p className="mt-0.5 text-[10px] leading-4 text-slate-400" title={detail}>{detail}</p>
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function OperationsSummary({ simulation, decision, district }: Operations
   const severityTone = severity === null ? "text-slate-500" : severity >= 80 ? "text-rose-300" : severity >= 60 ? "text-orange-300" : severity >= 35 ? "text-amber-300" : "text-emerald-300";
 
   return (
-    <section className="absolute bottom-5 left-5 right-5 z-[1000] rounded-xl border border-[#1a435f] bg-[#07111f]/94 p-3 shadow-2xl backdrop-blur" aria-label="Operations summary">
+    <section className="mt-4 rounded-2xl border border-[#16304a] bg-[#0a1828] p-4 shadow-panel" aria-label="Operations summary">
       <div className="mb-2 flex items-center justify-between gap-3">
         <div>
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#22c7ff]">Operations Summary</p>
