@@ -27,6 +27,8 @@ env/
 .env
 # Secrets / local config
 .env.*
+!.env.example
+!frontend/.env.example
 
 # Legacy pickled model artifacts (the model is stored as XGBoost-native JSON)
 *.joblib
