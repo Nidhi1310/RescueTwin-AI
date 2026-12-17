@@ -1,6 +1,18 @@
 # RescueTwin AI
 
+[![Release validation](https://github.com/Nidhi1310/RescueTwin-AI/actions/workflows/release-validation.yml/badge.svg)](https://github.com/Nidhi1310/RescueTwin-AI/actions/workflows/release-validation.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c7ff.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-22d3a7.svg)](https://rescuetwin-frontend.onrender.com/)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5%2B-3178C6?logo=typescript&logoColor=white)
+
 > **Autonomous Disaster Response Digital Twin** — an explainable flood-response decision-support platform combining deterministic flood simulation, machine-learning prediction, safe-route planning, resource recommendation, damage assessment, and incident reporting in one operational command center.
+
+**Live Command Center:** [rescuetwin-frontend.onrender.com](https://rescuetwin-frontend.onrender.com/) *(Render free-tier API may take 30–60 s on initial cold start)*
+
+![RescueTwin AI Flood Response Command Center](docs/assets/dashboard-preview.png)
 
 RescueTwin AI is a **fictional, reproducible disaster-response prototype** built around a simulated district called **Sundarpur, Bihar, India**. A selected rainfall scenario changes the simulated flood state; the system identifies affected zones and blocked roads, predicts severity, calculates safer routes, recommends response resources, and generates an incident report from the same decision state.
 
@@ -786,3 +798,9 @@ This end-to-end workflow is the core of **RescueTwin AI**.
 B.Tech — Electronics and Communication Engineering
 
 RescueTwin AI demonstrates applied AI/ML, backend engineering, frontend engineering, algorithms, geospatial visualization, testing, and deployment in a single portfolio project.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
